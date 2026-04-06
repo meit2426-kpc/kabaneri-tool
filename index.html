@@ -3,180 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>カバネリ海門決戦 究極ツール</title>
+    <title>カバネリ海門決戦 究極判別ツール</title>
     <style>
-        :root { --bg: #0f0f0f; --card: #1e1e1e; --accent: #ff4500; --blue: #2196f3; --red: #f44336; --gold: #ffc107; --text: #eee; }
-        body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; padding-bottom: 70px; }
-        
-        /* ヘッダー（ステータス） */
+        :root { --bg: #0f0f0f; --card: #1e1e1e; --accent: #ff4500; --mu-red: #e53935; --iko-green: #4caf50; --kaba-blue: #1e88e5; --multi-gold: #fbc02d; --text: #eee; }
+        body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 70px; }
         .header { position: sticky; top: 0; background: #222; border-bottom: 2px solid var(--accent); padding: 10px; z-index: 100; text-align: center; }
-        #total-rank { font-size: 1.2rem; font-weight: bold; color: var(--gold); }
+        #total-rank { font-size: 1.2rem; font-weight: bold; color: var(--multi-gold); }
         .sub-info { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
-
-        /* コンテンツエリア */
-        .tab-content { display: none; padding: 15px; animation: fadeIn 0.3s; }
+        .tab-content { display: none; padding: 10px; animation: fadeIn 0.3s; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* カード・ボタン */
-        h2 { border-left: 4px solid var(--accent); padding-left: 10px; font-size: 1rem; color: var(--accent); margin: 15px 0 10px; }
-        .card { background: var(--card); border-radius: 8px; padding: 15px; margin-bottom: 12px; border: 1px solid #333; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
-        button { padding: 15px 5px; border: none; border-radius: 6px; font-weight: bold; color: white; cursor: pointer; font-size: 0.85rem; }
-        .btn-b { background: var(--blue); } .btn-r { background: var(--red); } .btn-g { background: var(--gold); color: #000; }
+        h2 { border-left: 4px solid var(--accent); padding-left: 10px; font-size: 0.9rem; color: var(--accent); margin: 15px 0 8px; }
+        .card { background: var(--card); border-radius: 8px; padding: 10px; margin-bottom: 10px; border: 1px solid #333; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; }
+        button { padding: 12px 2px; border: none; border-radius: 4px; font-weight: bold; color: white; cursor: pointer; font-size: 0.75rem; transition: 0.1s; }
+        button:active { transform: scale(0.95); opacity: 0.7; }
+        /* チャンス目カラー設定 */
+        .btn-mu { background: var(--mu-red); }
+        .btn-iko { background: var(--iko-green); }
+        .btn-kaba { background: var(--kaba-blue); }
+        .btn-multi { background: var(--multi-gold); color: #000; }
         .btn-gray { background: #444; }
-        .val { font-size: 1.5rem; font-weight: bold; margin-top: 5px; }
-        select { width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; margin-top: 8px; }
-
-        /* 下部タブバー */
+        .btn-special { background: #8e24aa; }
+        .val { font-size: 1.1rem; font-weight: bold; margin-top: 3px; }
+        select { width: 100%; padding: 12px; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; margin-top: 5px; }
         .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background: #1a1a1a; display: flex; border-top: 1px solid #333; z-index: 1000; }
-        .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.7rem; color: #888; cursor: pointer; }
+        .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.7rem; color: #888; }
         .tab-item.active { color: var(--accent); font-weight: bold; }
-        .tab-item i { font-size: 1.2rem; margin-bottom: 2px; }
-
-        /* 早見表テーブル */
-        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        th, td { border-bottom: 1px solid #333; padding: 10px 5px; text-align: left; }
-        th { color: var(--gold); font-weight: normal; }
-
-        /* ログ */
-        .log-item { border-bottom: 1px solid #222; padding: 8px 0; font-size: 0.85rem; display: flex; justify-content: space-between; }
+        .log-item { border-bottom: 1px solid #222; padding: 6px 0; font-size: 0.8rem; display: flex; justify-content: space-between; }
     </style>
 </head>
 <body>
 
     <div class="header">
         <div id="total-rank">総合推測: 判別中...</div>
-        <div class="sub-info">奇偶(男:女) <span id="ratio">0:0</span> | 最低設定: <span id="min-set">1</span></div>
+        <div class="sub-info">下段ベル: <span id="v-bell-rate">0</span>回 | 駿城3000pt: <span id="v-3000">0</span>回</div>
     </div>
 
     <div id="count-tab" class="tab-content active">
-        <h2>通常時・ボーナス共通</h2>
+        <h2>チャンス目（引いた種類）</h2>
         <div class="card">
-            <div class="grid-3">
-                <button class="btn-b" onclick="add('m')">男キャラ<br>(奇数/35)</button>
-                <button class="btn-r" onclick="add('f')">女キャラ<br>(偶数寄)</button>
-                <button class="btn-g" onclick="add('mima')">美馬<br>(設定4+)</button>
+            <div class="grid-4">
+                <button class="btn-mu" onclick="add('ch-mu')">無名</button>
+                <button class="btn-iko" onclick="add('ch-iko')">生駒</button>
+                <button class="btn-kaba" onclick="add('ch-kaba')">カバネ</button>
+                <button class="btn-multi" onclick="add('ch-multi')">複合/AS</button>
             </div>
-            <div class="grid-3">
-                <div class="val" id="v-m">0</div>
-                <div class="val" id="v-f">0</div>
-                <div class="val" id="v-mima">0</div>
+            <div class="grid-4">
+                <div class="val" id="v-ch-mu">0</div>
+                <div class="val" id="v-ch-iko">0</div>
+                <div class="val" id="v-ch-kaba">0</div>
+                <div class="val" id="v-ch-multi">0</div>
             </div>
         </div>
 
-        <h2>特殊示唆入力</h2>
+        <h2>発光回数記録（引いた後の光り）</h2>
+        <div class="card">
+            <div class="grid-3">
+                <button class="btn-gray" onclick="add('flash1')">1回</button>
+                <button class="btn-gray" onclick="add('flash2')">2回</button>
+                <button class="btn-gray" onclick="add('flash3')">3回</button>
+            </div>
+            <div class="grid-3">
+                <div class="val" id="v-flash1">0</div>
+                <div class="val" id="v-flash2">0</div>
+                <div class="val" id="v-flash3">0</div>
+            </div>
+        </div>
+
+        <h2>重要判別要素（ベル・REG・紹介）</h2>
+        <div class="card">
+            <div class="grid-3">
+                <button class="btn-gray" style="background:#2e7d32;" onclick="add('bell')">下段ベル</button>
+                <button class="btn-mu" onclick="add('reg3000')">駿城3000</button>
+                <button class="btn-special" onclick="add('mima-intro')">美馬紹介</button>
+            </div>
+            <div class="grid-3">
+                <div class="val" id="v-bell">0</div>
+                <div class="val" id="v-reg3000">0</div>
+                <div class="val" id="v-mima-intro">0</div>
+            </div>
+        </div>
+
+        <h2>設定示唆ボイス・終了画面</h2>
         <div class="card">
             <select onchange="addSpecial(this)">
-                <option value="">ボイス・おみくじ等を選択</option>
-                <optgroup label="【確定系】">
-                    <option value="6">設定6確定 (虹トロ/大吉/水着)</option>
-                    <option value="5">設定5以上 (キリン/来栖/ボイス無)</option>
-                    <option value="4">設定4以上 (金トロ/中吉/菖蒲)</option>
-                    <option value="2">設定2以上 (銅トロ/小吉/侑那)</option>
-                </optgroup>
-                <optgroup label="【高示唆】">
-                    <option value="high3">高設定示唆・強 (アゲハ/景之最後)</option>
-                    <option value="high2">高設定示唆・中 (菖蒲弓/景之ヒトか)</option>
-                    <option value="high1">高設定示唆・弱 (景之なぜ)</option>
-                </optgroup>
+                <option value="">ボイス・終了画面等を選択</option>
+                <option value="6">設定6確定 (虹トロ/大吉/水着/無名守る)</option>
+                <option value="5">設定5以上 (キリン/来栖/ボイス無)</option>
+                <option value="4">設定4以上 (金トロ/中吉/菖蒲)</option>
+                <option value="2">設定2以上 (銅トロ/小吉/侑那)</option>
+                <option value="high3">高示唆・強 (アゲハ/景之最後)</option>
+                <option value="high2">高示唆・中 (菖蒲弓/景之ヒトか)</option>
             </select>
+            <div class="grid-3" style="margin-top:10px;">
+                <button class="btn-kaba" onclick="add('m-intro')">男紹介</button>
+                <button class="btn-mu" onclick="add('f-intro')">女紹介</button>
+                <button class="btn-gray" onclick="resetAll()">全リセット</button>
+            </div>
         </div>
-        <button class="btn-gray" style="width:100%" onclick="resetAll()">全データリセット</button>
     </div>
 
     <div id="log-tab" class="tab-content">
-        <h2>実戦履歴</h2>
+        <h2>実戦データ推移（最新20件）</h2>
         <div class="card" id="log-list">履歴はありません</div>
     </div>
 
-    <div id="info-tab" class="tab-content">
-        <h2>設定示唆 早見表</h2>
-        <div class="card">
-            <h3>ボイス示唆 (100G毎)</h3>
-            <table>
-                <tr><td>侑那</td><td>設定2以上</td></tr>
-                <tr><td>菖蒲</td><td>設定4以上</td></tr>
-                <tr><td>来栖</td><td>設定5以上</td></tr>
-                <tr><td>無名(守る)</td><td>設定6確定</td></tr>
-            </table>
-            <h3>サンド目/おみくじ</h3>
-            <table>
-                <tr><td>美馬(紹介)</td><td>設定4以上濃厚</td></tr>
-                <tr><td>ボイス無し</td><td>設定5以上濃厚</td></tr>
-                <tr><td>大吉</td><td>設定6確定</td></tr>
-                <tr><td>中吉</td><td>設定4以上</td></tr>
-            </table>
-        </div>
-    </div>
-
     <div class="tab-bar">
-        <div class="tab-item active" onclick="showTab('count-tab', this)">
-            <span>📊</span><div>カウント</div>
-        </div>
-        <div class="tab-item" onclick="showTab('log-tab', this)">
-            <span>📜</span><div>履歴</div>
-        </div>
-        <div class="tab-item" onclick="showTab('info-tab', this)">
-            <span>💡</span><div>早見表</div>
-        </div>
+        <div class="tab-item active" onclick="showTab('count-tab', this)">📊<div>カウント</div></div>
+        <div class="tab-item" onclick="showTab('log-tab', this)">📜<div>ログ表示</div></div>
     </div>
 
     <script>
-        let s = { m:0, f:0, mima:0, high:0, min:1 };
+        let s = { 
+            'ch-mu':0, 'ch-iko':0, 'ch-kaba':0, 'ch-multi':0,
+            flash1:0, flash2:0, flash3:0,
+            bell:0, reg3000:0, 'mima-intro':0,
+            'm-intro':0, 'f-intro':0,
+            high:0, min:1
+        };
         let history = [];
 
-        function showTab(tabId, el) {
+        function showTab(id, el) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.tab-item').forEach(i => i.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
+            document.getElementById(id).classList.add('active');
             el.classList.add('active');
-            window.scrollTo(0,0);
         }
 
-        function add(type) {
-            s[type]++;
-            document.getElementById('v-'+type).innerText = s[type];
-            if(type === 'mima') s.min = Math.max(s.min, 4);
-            log(type === 'm' ? '男キャラ' : type === 'f' ? '女キャラ' : '美馬(4以上)');
+        function add(key) {
+            s[key]++;
+            if(document.getElementById('v-'+key)) {
+                document.getElementById('v-'+key).innerText = s[key];
+            }
+            if(key === 'mima-intro') s.min = Math.max(s.min, 4);
+            log(key);
             calc();
         }
 
         function addSpecial(el) {
             if(!el.value) return;
             const val = el.value;
-            const txt = el.options[el.selectedIndex].text;
             if(val.startsWith('high')) s.high += parseInt(val.replace('high',''));
             else s.min = Math.max(s.min, parseInt(val));
-            log(txt);
+            log(el.options[el.selectedIndex].text);
             calc();
             el.selectedIndex = 0;
         }
 
         function calc() {
-            document.getElementById('ratio').innerText = `${s.m}:${s.f}`;
-            document.getElementById('min-set').innerText = s.min;
+            document.getElementById('v-3000').innerText = s.reg3000;
+            document.getElementById('v-bell-rate').innerText = s.bell;
 
-            let score = s.high + (s.mima * 4);
+            let score = s.high + (s['mima-intro'] * 6) + (s.reg3000 * 3) + (s.flash3 * 1.5);
             let rank = "C (低設定濃厚)";
             if(s.min === 6) rank = "【設定6確定】";
             else if(s.min === 5) rank = "【設定5以上】";
-            else if(s.min === 4 || score > 12) rank = "S (期待度MAX)";
-            else if(score > 7) rank = "A (高設定期待)";
-            else if(score > 3) rank = "B (中間以上あり)";
+            else if(s.min === 4 || score > 18) rank = "S (期待度MAX)";
+            else if(score > 10) rank = "A (高設定期待)";
+            else if(score > 4) rank = "B (中間〜高あり)";
             document.getElementById('total-rank').innerText = "総合推測: " + rank;
         }
 
         function log(msg) {
+            const labels = {
+                'ch-mu':'無名チャンス目', 'ch-iko':'生駒チャンス目', 'ch-kaba':'カバネチャンス目', 'ch-multi':'複合チャンス目',
+                'flash1':'発光1回', 'flash2':'発光2回', 'flash3':'発光3回', 'bell':'下段ベル', 'reg3000':'駿城3000pt',
+                'mima-intro':'美馬紹介(4+)', 'm-intro':'男紹介', 'f-intro':'女紹介'
+            };
+            const text = labels[msg] || msg;
             const time = new Date().toLocaleTimeString().slice(0,5);
-            history.unshift({time, msg});
+            history.unshift({time, text});
+            if(history.length > 20) history.pop();
             const list = document.getElementById('log-list');
-            list.innerHTML = history.map(h => `<div class="log-item"><span>${h.msg}</span><span style="color:#666">${h.time}</span></div>`).join('');
+            list.innerHTML = history.map(h => `<div class="log-item"><span>${h.text}</span><span style="color:#666">${h.time}</span></div>`).join('');
         }
 
-        function resetAll() {
-            if(confirm('リセットしますか？')) location.reload();
-        }
+        function resetAll() { if(confirm('データをリセットしますか？')) location.reload(); }
     </script>
 </body>
 </html>
